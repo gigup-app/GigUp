@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GigUp — Web App</title>
+  <style>
+    :root {
+      --bg-sky: #e6f2ff;
+      --bg-sky-2: #d6e9ff;
+      --surface: #ffffff;
+      --surface-alt: #f3f7fd;
+      --text: #122136;
+      --muted: #526682;
+      --primary: #1d6ef2;
+      --primary-hover: #1457c7;
+      --primary-soft: #e7f0fe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --border: #d1e0f2;
+      --stroke-svg: rgba(29, 110, 242, 0.14);
+      --shadow: 0 6px 20px rgba(18, 33, 54, 0.08);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --bg-sky: #0d1624;
+      --bg-sky-2: #132035;
+      --surface: #162236;
+      --surface-alt: #1d2c45;
+      --text: #eef4fc;
+      --muted: #9eb0c9;
+      --primary: #4c8dff;
+      --primary-hover: #3578eb;
+      --primary-soft: rgba(76, 141, 255, 0.18);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --border: #283a58;
+      --stroke-svg: rgba(110, 168, 254, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-sky-2) 100%);
+      color: var(--text);
+      position: relative;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .bg-doodles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Contenitore ancorato alla vista visibile senza far scorrere header e nav fuori schermo */
+    .app-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      height: 100dvh;
+      max-height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header.top-header {
+      flex: 0 0 auto;
+      width: 100%;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .role-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    header.top-header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      min-width: 36px;
+    }
+
+    .dots-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .dots-btn.visible {
+      display: flex;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 210px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 8px;
+      z-index: 50;
+    }
+
+    .dropdown.open {
+      display: block;
+    }
+
+    .dropdown-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+      text-transform: uppercase;
+    }
+
+    .dropdown button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      touch-action: manipulation;
+    }
+
+    .dropdown button:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Solo quest'area scorre verticalmente tra header e barra in basso */
+    main.content-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      padding: 12px 12px 18px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    .tab-view {
+      display: none;
+      width: 100%;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 16px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .intro-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .intro-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .intro-body {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .intro-body ul {
+      margin-top: 6px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .intro-card.collapsed .intro-body {
+      display: none;
+    }
+
+    .gps-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .job-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .price-tag {
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .job-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .job-desc {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .job-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .like-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.84rem;
+      touch-action: manipulation;
+    }
+
+    .like-btn.saved {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .chat-header-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    .messages-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 140px;
+      max-height: 260px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .msg.bot, .msg.other {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    .msg.me {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .badges-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .badge-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .activity-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      margin-top: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      touch-action: manipulation;
+    }
+
+    nav.bottom-nav {
+      flex: 0 0 auto;
+      width: 100%;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 60;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      max-height: 82vh;
+      overflow-y: auto;
+      margin: auto 0;
+    }
+  </style>
+</head>
+<body>
+
+<svg class="bg-doodles" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-40 125 C 120 35, 240 215, 410 115 C 560 25, 710 205, 880 105 C 1020 25, 1130 155, 1240 90" fill="none" stroke="var(--stroke-svg)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-30 430 C 140 330, 270 520, 450 410 C 620 305, 760 510, 950 400 C 1070 330, 1150 440, 1240 390" fill="none" stroke="var(--stroke-svg)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-20 740 C 160 650, 300 830, 480 725 C 650 625, 810 820, 990 715 C 1095 655, 1165 750, 1240 710" fill="none" stroke="var(--stroke-svg)" stroke-width="3" stroke-linecap="round"/>
+</svg>
+
+<div class="app-frame">
+  <header class="top-header">
+    <div class="header-left">
+      <button class="role-pill" id="roleToggleBtn" type="button" onclick="toggleRole()">Ragazzo</button>
+    </div>
+    <h1>GigUp</h1>
+    <div class="header-right">
+      <button class="dots-btn" id="profileDotsBtn" type="button" onclick="toggleDropdown()" aria-label="Menu tema">⋮</button>
+      <div class="dropdown" id="settingsDropdown">
+        <div class="dropdown-label">Tema app</div>
+        <button type="button" onclick="setTheme('light')">☀️ Chiaro <span id="chk-light"></span></button>
+        <button type="button" onclick="setTheme('dark')">🌙 Scuro <span id="chk-dark"></span></button>
+        <button type="button" onclick="setTheme('system')">📱 Sistema <span id="chk-system">✓</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-area" id="mainScrollArea">
+    <!-- TAB 1: CHAT (Sinistra) -->
+    <section id="tab-chat" class="tab-view">
+      <div id="chatListView">
+        <h2 style="font-size:1.05rem; margin-bottom:10px;">Messaggi</h2>
+        <div id="chatListContainer"></div>
+      </div>
+
+      <div id="chatDetailView" style="display:none;">
+        <button class="btn btn-soft btn-sm" type="button" onclick="backToChatList()" style="margin-bottom:10px;">← Torna ai messaggi</button>
+        <div id="chatDetailContent"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BACHECA (Centro) -->
+    <section id="tab-board" class="tab-view active">
+      <div class="intro-card" id="introCard">
+        <div class="intro-head">
+          <strong style="font-size:0.95rem;">Prova l'app GigUp</strong>
+          <button class="btn btn-soft btn-sm" id="toggleIntroBtn" type="button" onclick="toggleIntro()">Chiudi</button>
+        </div>
+        <div class="intro-body">
+          <p>GigUp aiuta i ragazzi delle superiori a trovare piccoli lavoretti vicino a casa in modo semplice e protetto.</p>
+          <ul>
+            <li><strong>Ragazzi:</strong> vedi i lavoretti vicini, ti candidi e parli in chat.</li>
+            <li><strong>Genitori:</strong> approvi la richiesta con codice prima dello sblocco.</li>
+            <li><strong>Chi offre:</strong> pubblica un incarico e conferma l'indirizzo esatto in chat.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gps-banner">
+        <span id="gpsStatus">📍 Distanze dalla tua zona</span>
+        <button class="btn btn-soft btn-sm" type="button" onclick="detectPosition()">Aggiorna</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:0.92rem;">Hai un lavoretto da proporre?</strong>
+          <button class="btn btn-primary btn-sm" type="button" onclick="togglePublishForm()">+ Pubblica</button>
+        </div>
+        <form id="publishForm" style="display:none; margin-top:12px;" onsubmit="publishJob(event)">
+          <label>Titolo lavoretto</label>
+          <input type="text" id="newTitle" placeholder="Es. Taglio erba giardino piccolo" required />
+
+          <label>Categoria</label>
+          <select id="newCategory">
+            <option value="Giardinaggio">Giardinaggio</option>
+            <option value="Spesa e commissioni">Spesa e commissioni</option>
+            <option value="Pet sitting">Pet sitting</option>
+            <option value="Ripetizioni e tech">Ripetizioni e tech</option>
+            <option value="Altro">Altro</option>
+          </select>
+
+          <label>Descrizione breve</label>
+          <textarea id="newDesc" rows="2" placeholder="Cosa c'è da fare, durata indicativa..." required></textarea>
+
+          <label>Compenso indicativo (€)</label>
+          <input type="text" id="newPay" placeholder="Es. 20 €" required />
+
+          <label>Via o zona indicativa (visibile a tutti)</label>
+          <input type="text" id="newPublicZone" placeholder="Es. Zona Parco / Via Roma (tratto nord)" required />
+
+          <label>Indirizzo preciso (nascosto finché non confermi in chat)</label>
+          <input type="text" id="newExactAddress" placeholder="Es. Via Roma 42, interno B" required />
+
+          <button type="submit" class="btn btn-success" style="width:100%;">Pubblica in bacheca</button>
+        </form>
+      </div>
+
+      <div id="jobsContainer"></div>
+    </section>
+
+    <!-- TAB 3: PROFILO (Destra) -->
+    <section id="tab-profile" class="tab-view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h2 style="font-size:1.12rem;" id="profileNameDisplay">Luca Bianchi, 16 anni</h2>
+            <p style="font-size:0.83rem; color:var(--muted);" id="profileZoneDisplay">Tradate (VA) · Pomeriggio e weekend</p>
+          </div>
+          <button class="btn btn-soft btn-sm" type="button" onclick="toggleEditProfile()">Modifica</button>
+        </div>
+
+        <form id="editProfileForm" style="display:none; margin-top:12px;" onsubmit="saveProfile(event)">
+          <label>Nome e Cognome</label>
+          <input type="text" id="editName" value="Luca Bianchi, 16 anni" required />
+          <label>Zona e disponibilità</label>
+          <input type="text" id="editZone" value="Tradate (VA) · Pomeriggio e weekend" required />
+          <button type="submit" class="btn btn-primary btn-sm">Salva modifiche</button>
+        </form>
+
+        <div style="margin-top:12px;">
+          <strong style="font-size:0.86rem;">🏅 Distintivi qualità</strong>
+          <div class="badges-grid" id="badgesContainer"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:0.92rem;">📋 Attività svolte</strong>
+          <span class="price-tag" id="completedCountBadge">3 completate</span>
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Tocca un'attività per aprire i dettagli.</p>
+        <div id="completedList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+          <strong style="font-size:0.92rem;">💬 Recensioni ricevute</strong>
+          <button class="btn btn-soft btn-sm" type="button" onclick="toggleReviewForm()">+ Lascia recensione</button>
+        </div>
+        <form id="reviewForm" style="display:none; margin-bottom:10px;" onsubmit="addReview(event)">
+          <label>Commento</label>
+          <input type="text" id="revText" placeholder="Es. Ragazzo serio e veloce..." required />
+          <label>Distintivo qualità</label>
+          <select id="revBadge">
+            <option value="⏱️ Puntuale">⏱️ Puntuale</option>
+            <option value="🤝 Educato">🤝 Educato</option>
+            <option value="🎯 Preciso">🎯 Preciso</option>
+            <option value="🛡️ Affidabile">🛡️ Affidabile</option>
+            <option value="⚡ Veloce e ordinato">⚡ Veloce e ordinato</option>
+            <option value="💬 Ottima comunicazione">💬 Ottima comunicazione</option>
+            <option value="🌟 Disponibile">🌟 Disponibile</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Pubblica recensione</button>
+        </form>
+        <div id="reviewsList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.92rem;">❤️ Annunci salvati</strong>
+          <span style="font-size:0.8rem; color:var(--muted);" id="savedCountLabel">0 salvati</span>
+        </div>
+        <div id="savedJobsList" style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Nessun annuncio salvato al momento.</div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div>
+            <strong style="font-size:0.92rem;">🛡️ Area Genitore</strong>
+            <p style="font-size:0.8rem; color:var(--muted);">Conferma con codice email a 6 cifre</p>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openParentModal()">Apri Area</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong style="font-size:0.92rem;">🔒 Storico compensi (privato)</strong>
+            <p style="font-size:0.8rem; color:var(--muted);">Visibile solo a te, mai nel profilo pubblico</p>
+          </div>
+          <button class="btn btn-soft btn-sm" type="button" onclick="openInfoModal('Storico compensi riservato', 'Totale maturato nelle attività svolte: 53 € (Spesa a domicilio: 15 €, Giardino: 20 €, Aiuto trasloco: 18 €). Questo dato resta privato.')">Vedi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="nav-btn" id="nav-chat" type="button" onclick="switchTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span>Chat</span>
+    </button>
+    <button class="nav-btn active" id="nav-board" type="button" onclick="switchTab('board')">
+      <span class="nav-icon">📋</span>
+      <span>Bacheca</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" type="button" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profilo</span>
+    </button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card" id="modalBody"></div>
+</div>
+
+<script>
+  let currentRole = 'ragazzo';
+  let userCoords = { lat: 45.7069, lon: 8.9136 };
+  let activeChatId = null;
+
+  const badges = [
+    { label: '⏱️ Puntuale', count: 4 },
+    { label: '🤝 Educato', count: 3 },
+    { label: '🎯 Preciso', count: 2 },
+    { label: '🛡️ Affidabile', count: 3 }
+  ];
+
+  const completedActivities = [
+    { id: 1, title: 'Spesa a domicilio per signora anziana', date: '12 Nov 2026', employer: 'Sig.ra Elena M.', note: 'Consegna puntuale e massima gentilezza.' },
+    { id: 2, title: 'Sistemazione foglie in giardino', date: '03 Nov 2026', employer: 'Marco R.', note: 'Lavoro pulito, attrezzi riposti in ordine.' },
+    { id: 3, title: 'Aiuto trasloco scatoloni leggeri', date: '19 Ott 2026', employer: 'Fam. Colombo', note: 'Molto disponibile e attento.' }
+  ];
+
+  const reviews = [
+    { author: 'Sig.ra Elena M.', text: 'Puntuale e davvero educato, mi ha portato la spesa fin dentro casa.', badge: '🤝 Educato' },
+    { author: 'Marco R.', text: 'Ha sistemato il giardino in meno di due ore con grande precisione.', badge: '🎯 Preciso' }
+  ];
+
+  const jobs = [
+    {
+      id: 101,
+      title: 'Taglio erba e pulizia vialetto',
+      category: 'Giardinaggio',
+      desc: 'Cerco un ragazzo per tagliare l’erba di un piccolo giardino e spazzare il vialetto.',
+      pay: '20 €',
+      employer: 'Andrea V.',
+      publicZone: 'Via Marconi (zona Stazione)',
+      exactAddress: 'Via Guglielmo Marconi 18, Cancello verde',
+      lat: 45.710, lon: 8.916,
+      saved: false,
+      status: 'open',
+      pinCode: '482915'
+    },
+    {
+      id: 102,
+      title: 'Aiuto ripetizioni base computer / smartphone',
+      category: 'Altro',
+      desc: 'Un’ora per aiutarmi a sistemare foto e app sul telefono.',
+      pay: '15 €',
+      employer: 'Carla B.',
+      publicZone: 'Corso Bernacchi (Centro)',
+      exactAddress: 'Corso Paolo Bernacchi 55, Interno 4',
+      lat: 45.706, lon: 8.912,
+      saved: false,
+      status: 'open',
+      pinCode: '739041'
+    },
+    {
+      id: 103,
+      title: 'Lavaggio auto nel cortile privato',
+      category: 'Altro',
+      desc: 'Lavaggio esterno e aspirazione interni auto utilitaria. Prodotti già disponibili.',
+      pay: '18 €',
+      employer: 'Davide S.',
+      publicZone: 'Zona Ceppine',
+      exactAddress: 'Via Monte San Michele 12',
+      lat: 45.718, lon: 8.925,
+      saved: false,
+      status: 'open',
+      pinCode: '615408'
+    }
+  ];
+
+  const botMessages = [
+    { from: 'bot', text: 'Ciao! Sono l’Assistente di GigUp. Qui compariranno le tue chat reali non appena ti candidi a un annuncio e un genitore approva la richiesta.' }
+  ];
+
+  const jobChats = {};
+
+  function toggleIntro() {
+    const card = document.getElementById('introCard');
+    const btn = document.getElementById('toggleIntroBtn');
+    const isCollapsed = card.classList.toggle('collapsed');
+    btn.textContent = isCollapsed ? 'Come funziona' : 'Chiudi';
+  }
+
+  function calcDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+  }
+
+  function detectPosition() {
+    const label = document.getElementById('gpsStatus');
+    if (!navigator.geolocation) {
+      label.textContent = '📍 Posizione stimata sulla tua zona';
+      return;
+    }
+    label.textContent = '📍 Rilevamento posizione...';
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        label.textContent = '📍 Distanze aggiornate dalla tua posizione';
+        renderJobs();
+      },
+      () => {
+        label.textContent = '📍 Distanze dalla tua zona';
+        renderJobs();
+      },
+      { timeout: 4000 }
+    );
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById(`nav-${tab}`).classList.add('active');
+
+    const dotsBtn = document.getElementById('profileDotsBtn');
+    const dropdown = document.getElementById('settingsDropdown');
+    const isProfile = tab === 'profile';
+    dotsBtn.classList.toggle('visible', isProfile);
+    if (!isProfile) dropdown.classList.remove('open');
+
+    if (tab === 'chat') {
+      backToChatList();
+      renderChatList();
+    }
+    if (tab === 'profile') renderProfile();
+
+    const mainArea = document.getElementById('mainScrollArea');
+    if (mainArea) mainArea.scrollTop = 0;
+  }
+
+  function toggleRole() {
+    currentRole = currentRole === 'ragazzo' ? 'datore' : 'ragazzo';
+    document.getElementById('roleToggleBtn').textContent =
+      currentRole === 'ragazzo' ? 'Ragazzo' : 'Chi offre';
+    renderJobs();
+    if (activeChatId) openChat(activeChatId);
+  }
+
+  function toggleDropdown() {
+    document.getElementById('settingsDropdown').classList.toggle('open');
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.header-right')) {
+      document.getElementById('settingsDropdown').classList.remove('open');
+    }
+  });
+
+  function setTheme(mode) {
+    ['light', 'dark', 'system'].forEach(m => {
+      document.getElementById(`chk-${m}`).textContent = '';
+    });
+    document.getElementById(`chk-${mode}`).textContent = '✓';
+    if (mode === 'dark') document.body.classList.add('dark');
+    else if (mode === 'light') document.body.classList.remove('dark');
+    else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.toggle('dark', prefersDark);
+    }
+    toggleDropdown();
+  }
+
+  function togglePublishForm() {
+    const f = document.getElementById('publishForm');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function publishJob(e) {
+    e.preventDefault();
+    const newJob = {
+      id: Date.now(),
+      title: document.getElementById('newTitle').value.trim(),
+      category: document.getElementById('newCategory').value,
+      desc: document.getElementById('newDesc').value.trim(),
+      pay: document.getElementById('newPay').value.trim(),
+      employer: 'Tu (Nuovo annuncio)',
+      publicZone: document.getElementById('newPublicZone').value.trim(),
+      exactAddress: document.getElementById('newExactAddress').value.trim(),
+      lat: userCoords.lat + (Math.random() - 0.5) * 0.015,
+      lon: userCoords.lon + (Math.random() - 0.5) * 0.015,
+      saved: false,
+      status: 'open',
+      pinCode: String(Math.floor(100000 + Math.random() * 900000))
+    };
+    jobs.unshift(newJob);
+    e.target.reset();
+    togglePublishForm();
+    renderJobs();
+  }
+
+  function toggleLike(id) {
+    const j = jobs.find(x => x.id === id);
+    if (!j) return;
+    j.saved = !j.saved;
+    renderJobs();
+  }
+
+  function applyJob(id) {
+    const j = jobs.find(x => x.id === id);
+    if (!j) return;
+    j.status = 'pending_parent';
+    renderJobs();
+    openInfoModal(
+      'Richiesta inviata al Genitore',
+      `Hai inviato la candidatura per "${j.title}". Apri l'Area Genitore nel Profilo (codice email a 6 cifre: ${j.pinCode}) per approvarla e aprire la chat.`
+    );
+  }
+
+  function renderJobs() {
+    const container = document.getElementById('jobsContainer');
+    container.innerHTML = jobs.map(j => {
+      const dist = calcDistanceKm(userCoords.lat, userCoords.lon, j.lat, j.lon);
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.publicZone + ' Tradate')}`;
+
+      let actionBtn = '';
+      if (j.status === 'open') {
+        actionBtn = `<button class="btn btn-primary btn-sm" type="button" onclick="applyJob(${j.id})">Candidati</button>`;
+      } else if (j.status === 'pending_parent') {
+        actionBtn = `<button class="btn btn-soft btn-sm" type="button" onclick="openParentModal()">⏳ Attesa genitore</button>`;
+      } else {
+        actionBtn = `<button class="btn btn-success btn-sm" type="button" onclick="switchTab('chat'); openChat(${j.id})">💬 Apri chat</button>`;
+      }
+
+      return `
+        <div class="card">
+          <div class="job-top">
+            <div>
+              <div class="job-title">${j.title}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${j.category} · ${j.employer}</div>
+            </div>
+            <span class="price-tag">${j.pay}</span>
+          </div>
+          <div class="job-meta">
+            <span>📍 ${j.publicZone} (<strong>~${dist}</strong>)</span>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:none;">Maps ↗</a>
+          </div>
+          <p class="job-desc">${j.desc}</p>
+          <div class="job-actions">
+            ${actionBtn}
+            <button class="like-btn ${j.saved ? 'saved' : ''}" type="button" onclick="toggleLike(${j.id})">
+              ${j.saved ? '❤️ Salvato' : '🤍 Salva'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderChatList() {
+    const activeJobs = jobs.filter(j => j.status === 'approved_chat' || j.status === 'address_confirmed');
+    const container = document.getElementById('chatListContainer');
+
+    let html = `
+      <div class="chat-list-item" onclick="openChat('bot')">
+        <div class="avatar">🤖</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; font-size:0.94rem;">Assistente GigUp</div>
+          <div style="font-size:0.82rem; color:var(--muted);">
+            ${activeJobs.length === 0 ? 'Nessuna chat attiva · Tocca per info rapide' : `Hai ${activeJobs.length} conversazione/i attiva/e`}
+          </div>
+        </div>
+      </div>
+    `;
+
+    activeJobs.forEach(j => {
+      const statusBadge = j.status === 'address_confirmed'
+        ? '✅ Indirizzo confermato'
+        : '🔒 In attesa conferma indirizzo';
+      html += `
+        <div class="chat-list-item" onclick="openChat(${j.id})">
+          <div class="avatar">${j.employer.charAt(0)}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800; font-size:0.94rem;">${j.employer} · ${j.title}</div>
+            <div style="font-size:0.82rem; color:var(--muted);">${statusBadge}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function backToChatList() {
+    activeChatId = null;
+    document.getElementById('chatDetailView').style.display = 'none';
+    document.getElementById('chatListView').style.display = 'block';
+  }
+
+  function openChat(id) {
+    activeChatId = id;
+    document.getElementById('chatListView').style.display = 'none';
+    document.getElementById('chatDetailView').style.display = 'block';
+    const box = document.getElementById('chatDetailContent');
+
+    if (id === 'bot') {
+      const pendingCount = jobs.filter(j => j.status === 'pending_parent').length;
+      const activeCount = jobs.filter(j => j.status === 'approved_chat' || j.status === 'address_confirmed').length;
+
+      box.innerHTML = `
+        <div class="chat-header-box">
+          <strong>🤖 Assistente GigUp</strong>
+          <div style="color:var(--muted); margin-top:3px;">
+            ${pendingCount} in attesa genitore · ${activeCount} chat attive.
+          </div>
+        </div>
+        <div class="messages-box" id="botMsgs">
+          ${botMessages.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('')}
+        </div>
+        <div class="quick-chips">
+          <button class="chip" type="button" onclick="askBot('find')">🔍 Vai agli annunci</button>
+          <button class="chip" type="button" onclick="askBot('steps')">🛡️ Conferma indirizzo</button>
+          <button class="chip" type="button" onclick="askBot('parent')">👨‍👩‍👦 Area genitore</button>
+        </div>
+      `;
+      return;
+    }
+
+    const j = jobs.find(x => x.id === id);
+    if (!j) return;
+    if (!jobChats[id]) {
+      jobChats[id] = [
+        { from: 'other', text: `Ciao! Ho visto che il tuo genitore ha approvato la candidatura per "${j.title}".` }
+      ];
+    }
+
+    const exactMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.exactAddress + ' Tradate')}`;
+    let addressSection = '';
+
+    if (j.status === 'address_confirmed') {
+      addressSection = `
+        <div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:var(--success-soft); color:var(--success); font-weight:700;">
+          ✅ Indirizzo confermato: ${j.exactAddress}
+          <a href="${exactMapsUrl}" target="_blank" rel="noopener" style="display:inline-block; margin-left:6px; color:var(--primary);">Maps ↗</a>
+        </div>
+      `;
+    } else {
+      addressSection = `
+        <div style="margin-top:8px; padding:8px 10px; border-radius:9px; background:var(--warning-soft); color:var(--warning);">
+          🔒 Zona indicativa: <strong>${j.publicZone}</strong>. L'indirizzo preciso appare dopo la conferma in chat.
+          <div style="margin-top:8px;">
+            <button class="btn btn-success btn-sm" type="button" onclick="confirmExactAddress(${j.id})">
+              ${currentRole === 'datore' ? 'Conferma indirizzo preciso' : 'Simula conferma indirizzo'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    box.innerHTML = `
+      <div class="chat-header-box">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${j.title}</strong>
+          <span class="price-tag">${j.pay}</span>
+        </div>
+        <div style="color:var(--muted); margin-top:2px;">Referente: ${j.employer}</div>
+        ${addressSection}
+      </div>
+      <div class="messages-box" id="jobMsgs">
+        ${jobChats[id].map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('')}
+      </div>
+      <form style="display:flex; gap:8px;" onsubmit="sendChatMessage(event, ${j.id})">
+        <input type="text" id="chatInput" placeholder="Scrivi un messaggio..." style="margin:0;" required />
+        <button type="submit" class="btn btn-primary">Invia</button>
+      </form>
+    `;
+  }
+
+  function askBot(topic) {
+    if (topic === 'find') {
+      botMessages.push({ from: 'me', text: 'Portami agli annunci disponibili' });
+      botMessages.push({ from: 'bot', text: 'Ti porto subito in Bacheca!' });
+      openChat('bot');
+      setTimeout(() => switchTab('board'), 500);
+      return;
+    }
+    if (topic === 'steps') {
+      botMessages.push({ from: 'me', text: 'Come funziona la conferma indirizzo?' });
+      botMessages.push({
+        from: 'bot',
+        text: '1) Ti candidi in Bacheca. 2) Il genitore approva con il codice a 6 cifre. 3) In chat chi offre conferma l’indirizzo preciso.'
+      });
+    } else if (topic === 'parent') {
+      const pending = jobs.filter(j => j.status === 'pending_parent');
+      botMessages.push({ from: 'me', text: 'Controlla approvazioni genitore' });
+      if (pending.length === 0) {
+        botMessages.push({ from: 'bot', text: 'Nessuna richiesta in attesa al momento.' });
+      } else {
+        botMessages.push({
+          from: 'bot',
+          text: `Hai ${pending.length} richiesta/e in attesa (${pending.map(p => p.title).join(', ')}). Apri l'Area Genitore nel Profilo per confermare.`
+        });
+      }
+    }
+    openChat('bot');
+  }
+
+  function confirmExactAddress(jobId) {
+    const j = jobs.find(x => x.id === jobId);
+    if (!j) return;
+    j.status = 'address_confirmed';
+    jobChats[jobId].push({
+      from: 'other',
+      text: `Ho confermato l'indirizzo preciso qui sopra: ${j.exactAddress}. Ci vediamo all'orario stabilito!`
+    });
+    openChat(jobId);
+  }
+
+  function sendChatMessage(e, jobId) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    jobChats[jobId].push({ from: 'me', text });
+    input.value = '';
+    openChat(jobId);
+  }
+
+  function toggleEditProfile() {
+    const f = document.getElementById('editProfileForm');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function saveProfile(e) {
+    e.preventDefault();
+    document.getElementById('profileNameDisplay').textContent = document.getElementById('editName').value.trim();
+    document.getElementById('profileZoneDisplay').textContent = document.getElementById('editZone').value.trim();
+    toggleEditProfile();
+  }
+
+  function toggleReviewForm() {
+    const f = document.getElementById('reviewForm');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function addReview(e) {
+    e.preventDefault();
+    const text = document.getElementById('revText').value.trim();
+    const badgeLabel = document.getElementById('revBadge').value;
+    reviews.unshift({ author: 'Nuovo utente', text, badge: badgeLabel });
+    const existing = badges.find(b => b.label === badgeLabel);
+    if (existing) existing.count += 1;
+    else badges.push({ label: badgeLabel, count: 1 });
+    e.target.reset();
+    toggleReviewForm();
+    renderProfile();
+  }
+
+  function renderProfile() {
+    document.getElementById('badgesContainer').innerHTML = badges
+      .map(b => `<span class="badge-pill">${b.label} <strong>(${b.count})</strong></span>`)
+      .join('');
+
+    document.getElementById('completedCountBadge').textContent = `${completedActivities.length} completate`;
+    document.getElementById('completedList').innerHTML = completedActivities.map(a => `
+      <div class="activity-item" onclick="openInfoModal('${a.title}', 'Data: ${a.date} · Referente: ${a.employer}. Note: ${a.note}')">
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:0.88rem;">${a.title}</div>
+          <div style="font-size:0.78rem; color:var(--muted);">${a.date} · ${a.employer}</div>
+        </div>
+        <span style="color:var(--primary); font-weight:700; font-size:0.82rem; flex-shrink:0;">Dettagli ›</span>
+      </div>
+    `).join('');
+
+    document.getElementById('reviewsList').innerHTML = reviews.map(r => `
+      <div style="padding:10px 0; border-top:1px solid var(--border); font-size:0.86rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong>${r.author}</strong>
+          <span class="badge-pill" style="font-size:0.74rem; padding:3px 8px;">${r.badge}</span>
+        </div>
+        <p style="margin-top:4px; color:var(--muted);">${r.text}</p>
+      </div>
+    `).join('');
+
+    const saved = jobs.filter(j => j.saved);
+    document.getElementById('savedCountLabel').textContent = `${saved.length} salvati`;
+    document.getElementById('savedJobsList').innerHTML = saved.length === 0
+      ? 'Nessun annuncio salvato al momento.'
+      : saved.map(s => `<div style="padding:5px 0;">• <strong>${s.title}</strong> (${s.pay} · ${s.publicZone})</div>`).join('');
+  }
+
+  function openInfoModal(title, bodyText) {
+    document.getElementById('modalBody').innerHTML = `
+      <h3 style="margin-bottom:8px; font-size:1.05rem;">${title}</h3>
+      <p style="font-size:0.9rem; line-height:1.45; color:var(--muted); margin-bottom:14px;">${bodyText}</p>
+      <button class="btn btn-primary" type="button" style="width:100%;" onclick="closeModal()">Chiudi</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function openParentModal() {
+    const pending = jobs.filter(j => j.status === 'pending_parent');
+    let content = `
+      <h3 style="margin-bottom:6px; font-size:1.05rem;">🛡️ Area Genitore</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Account Google genitore collegato: <strong>genitore@gmail.com</strong>. Inserisci il codice a 6 cifre inviato via email per approvare.
+      </p>
+    `;
+
+    if (pending.length === 0) {
+      content += `<p style="font-size:0.88rem; margin-bottom:14px;">Nessuna candidatura in attesa di approvazione.</p>`;
+    } else {
+      content += pending.map(p => `
+        <div style="background:var(--surface-alt); padding:11px; border-radius:12px; margin-bottom:10px;">
+          <div style="font-weight:800; font-size:0.9rem;">${p.title} (${p.pay})</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Zona: ${p.publicZone} · Codice email (6 cifre): <strong>${p.pinCode}</strong></div>
+          <input type="text" inputmode="numeric" maxlength="6" id="pin-${p.id}" placeholder="Codice 6 cifre: ${p.pinCode}" style="margin-bottom:8px;" />
+          <button class="btn btn-success btn-sm" type="button" style="width:100%;" onclick="approveByParent(${p.id})">Conferma e approva</button>
+        </div>
+      `).join('');
+    }
+
+    content += `<button class="btn btn-soft" type="button" style="width:100%;" onclick="closeModal()">Chiudi</button>`;
+    document.getElementById('modalBody').innerHTML = content;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function approveByParent(jobId) {
+    const j = jobs.find(x => x.id === jobId);
+    if (!j) return;
+    const entered = document.getElementById(`pin-${jobId}`).value.trim();
+    if (entered !== j.pinCode) {
+      alert(`Codice non corretto. Inserisci ${j.pinCode} per confermare.`);
+      return;
+    }
+    j.status = 'approved_chat';
+    closeModal();
+    renderJobs();
+    switchTab('chat');
+    openChat(j.id);
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  detectPosition();
+  renderJobs();
+  renderProfile();
+</script>
+</body>
+</html>
